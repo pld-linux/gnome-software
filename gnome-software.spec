@@ -12,16 +12,17 @@
 %bcond_with	snap		# Snap support
 %bcond_with	ext_appstream	# external appstream support
 %bcond_with	sysprof		# sysprof-capture support for profiling
+%bcond_with	tests		# unit tests
 #
 Summary:	GNOME Software - install and update applications and system extensions
 Summary(pl.UTF-8):	GNOME Software - instalowanie i uaktualnianie aplikacji oraz rozszerzeń systemu
 Name:		gnome-software
-Version:	50.4
+Version:	51.1
 Release:	1
 License:	GPL v2+
 Group:		X11/Applications
-Source0:	https://download.gnome.org/sources/gnome-software/50/%{name}-%{version}.tar.xz
-# Source0-md5:	22b50aa79ea467f317380aae54b8e6b7
+Source0:	https://download.gnome.org/sources/gnome-software/51/%{name}-%{version}.tar.xz
+# Source0-md5:	43a4084f504844c8805f144c6e819c3e
 URL:		https://apps.gnome.org/Software/
 BuildRequires:	AppStream-devel >= 0.16.4
 %{?with_packagekit:BuildRequires:	PackageKit-devel >= 1.2.5}
@@ -39,11 +40,10 @@ BuildRequires:	gtk-doc >= 1.11
 BuildRequires:	gspell-devel
 BuildRequires:	json-glib-devel >= 1.6.0
 BuildRequires:	libadwaita-devel >= 1.8
-# for tests
-#BuildRequires:	libglib-testing-devel
+BuildRequires:	libglib-testing-devel >= 0.2.0
 %{?with_malcontent:BuildRequires:	libmalcontent-devel >= 0.5.0}
 BuildRequires:	libsoup3-devel >= 3.0
-BuildRequires:	libxmlb-devel >= 0.3.4
+BuildRequires:	libxmlb-devel >= 0.3.22
 BuildRequires:	libxslt-progs
 BuildRequires:	meson >= 1.6.0
 # mogwai-schedule-client-0
@@ -64,22 +64,22 @@ BuildRequires:	udev-glib-devel
 BuildRequires:	xz
 Requires(post,postun):	glib2 >= 1:2.76.0
 Requires(post,postun):	gtk-update-icon-cache
-Requires:	AppStream >= 0.16.4
-%{?with_packagekit:Requires:	PackageKit >= 1.2.5}
-%{?with_flatpak:Requires:	flatpak-libs >= 1.14.1}
-%{?with_fwupd:Requires:	fwupd-libs >= 1.6.2}
-Requires:	gdk-pixbuf2 >= 2.32.0
-Requires:	glib2 >= 1:2.76.0
+Requires:	AppStream%{?_isa} >= 0.16.4
+%{?with_packagekit:Requires:	PackageKit%{?_isa} >= 1.2.5}
+%{?with_flatpak:Requires:	flatpak-libs%{?_isa} >= 1.14.1}
+%{?with_fwupd:Requires:	fwupd-libs%{?_isa} >= 1.6.2}
+Requires:	gdk-pixbuf2%{?_isa} >= 2.32.0
+Requires:	glib2%{?_isa} >= 1:2.76.0
 Requires:	gsettings-desktop-schemas >= 3.18.0
-Requires:	gtk4 >= 4.17.5
+Requires:	gtk4%{?_isa} >= 4.17.5
 Requires:	hicolor-icon-theme
-Requires:	json-glib >= 1.6.0
-Requires:	libadwaita >= 1.8
-%{?with_malcontent:Requires:	libmalcontent >= 0.5.0}
-Requires:	libsoup3 >= 3.0
-Requires:	libxmlb >= 0.3.4
-%{?with_mogwai:Requires:	mogwai >= 0.2.0}
-%{?with_snap:Requires:	snapd-glib-2 >= 1.64}
+Requires:	json-glib%{?_isa} >= 1.6.0
+Requires:	libadwaita%{?_isa} >= 1.8
+%{?with_malcontent:Requires:	libmalcontent%{?_isa} >= 0.5.0}
+Requires:	libsoup3%{?_isa} >= 3.0
+Requires:	libxmlb%{?_isa} >= 0.3.22
+%{?with_mogwai:Requires:	mogwai%{?_isa} >= 0.2.0}
+%{?with_snap:Requires:	snapd-glib-2%{?_isa} >= 1.64}
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %define		abiver	23
@@ -97,12 +97,14 @@ rozszerzenia systemu.
 Summary:	Header files for GNOME Software plugins development
 Summary(pl.UTF-8):	Pliki nagłówkowe do tworzenia wtyczek GNOME Software
 Group:		Development/Libraries
-# doesn't require base
-Requires:	AppStream-devel >= 0.16.4
-Requires:	atk-devel
-Requires:	glib2-devel >= 1:2.76.0
-Requires:	gtk4-devel >= 4.17.5
-Requires:	libsoup3-devel >= 3.0
+Requires:	%{name}%{?_isa} = %{version}-%{release}
+Requires:	AppStream-devel%{?_isa} >= 0.16.4
+Requires:	glib2-devel%{?_isa} >= 1:2.76.0
+Requires:	gtk4-devel%{?_isa} >= 4.17.5
+Requires:	json-glib-devel%{?_isa} >= 1.6.0
+Requires:	libsoup3-devel%{?_isa} >= 3.0
+Requires:	libxmlb-devel%{?_isa} >= 0.3.22
+Requires:	polkit-devel%{?_isa}
 
 %description devel
 Header files for GNOME Software plugins development.
@@ -128,17 +130,18 @@ Dokumentacja API wtyczek GNOME Software.
 %build
 %meson \
 	--default-library=shared \
+	%{?with_eos:-Deos_updater=true} \
 	%{?with_ext_appstream:-Dexternal_appstream=true} \
 	%{!?with_flatpak:-Dflatpak=false} \
 	%{!?with_fwupd:-Dfwupd=false} \
-	%{?with_eos:-Deos_updater=true} \
 	%{!?with_malcontent:-Dmalcontent=false} \
 	%{?with_mogwai:-Dmogwai=true} \
 	%{?with_packagekit:-Dpackagekit=true} \
 	%{?with_rpm_ostree:-Drpm_ostree=true} \
 	%{?with_snap:-Dsnap=true} \
 	-Dsysprof=%{__enabled_disabled sysprof} \
-	-Dtests=false
+	%{!?with_tests:-Dtests=false}
+
 # -Dpackagekit_autoremove?
 # -Dsystemd-sysupdate?
 
@@ -184,7 +187,6 @@ rm -rf $RPM_BUILD_ROOT
 %{gs_plugins_dir}/libgs_plugin_fedora-pkgdb-collections.so
 %{gs_plugins_dir}/libgs_plugin_generic-updates.so
 %{gs_plugins_dir}/libgs_plugin_hardcoded-blocklist.so
-%{gs_plugins_dir}/libgs_plugin_icons.so
 %{gs_plugins_dir}/libgs_plugin_modalias.so
 %{gs_plugins_dir}/libgs_plugin_os-release.so
 %{gs_plugins_dir}/libgs_plugin_provenance.so
